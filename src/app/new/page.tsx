@@ -42,7 +42,6 @@ const page = () => {
           <h1 className="text-6xl font-bold text-white">CineCraft AI</h1>
           <PlaceholdersAndVanishInputDemo onSubmit={handleGenerate} />
 
-          {/* show generated script below the input */}
           <div className="w-full flex justify-center mt-8 z-30">
             <ScriptDisplay prompt={prompt} script={script} />
           </div>
