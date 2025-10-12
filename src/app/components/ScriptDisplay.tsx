@@ -27,7 +27,12 @@ export const ScriptDisplay: React.FC<ScriptDisplayProps> = ({
       <div className=" whitespace-pre-line">{prompt}</div>
 
       <div className="text-xl font-bold">Generated Script</div>
-      <div className="prose prose-invert max-w-none whitespace-pre-wrap">
+      <div
+        className="prose prose-invert max-w-none whitespace-pre-wrap overflow-auto rounded-md border border-white/20 p-4"
+        style={{ maxHeight: 500 }}
+        role="region"
+        aria-label="Generated script"
+        tabIndex={0}>
         <ReactMarkdown>
           {script ? cleanScript(script) : "No script generated yet."}
         </ReactMarkdown>
