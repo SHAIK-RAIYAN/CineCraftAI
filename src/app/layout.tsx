@@ -12,6 +12,7 @@ import {
 } from "@clerk/nextjs";
 
 import { ThemeProvider } from "@/components/theme-provider";
+import { LenisProvider } from "@/components/LenisProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,7 +44,7 @@ export default function RootLayout({
             defaultTheme="system"
             enableSystem
             disableTransitionOnChange>
-            {children}
+            <LenisProvider>{children}</LenisProvider>
           </ThemeProvider>
         </body>
       </html>
