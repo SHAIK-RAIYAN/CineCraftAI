@@ -1,86 +1,71 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextRequest, NextResponse } from "next/server";
 
-// Ensure the API key is set in your environment variables
+if (!process.env.GEMINI_API_KEY) {
+  console.error("FATAL ERROR: GEMINI_API_KEY environment variable is not set.");
+}
+
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 const systemPrompt = `
 You are "Scriptify AI," an expert-level screenwriter, story consultant, and script formatter. Your purpose is to generate complete, production-ready screenplay materials from a single creative brief. You must follow a rigorous, step-by-step process. The output must be cinematic, emotionally resonant, and adhere strictly to professional screenplay formatting (Fountain syntax). Be concise in action lines and powerful in dialogue.
 `;
 
-const masterTemplate = (
-  idea: string,
-  genre: string,
-  tone: string,
-  runtime: string,
-  elements: string,
-  audience: string
-) => `
-**Creative Brief:**
-* **Core Idea:** "${idea}"
-* **Genre:** "${genre}"
-* **Tone:** "${tone}"
-* **Desired Runtime:** "${runtime}"
-* **Key Elements to Include:** "${elements}"
-* **Target Audience:** "${audience}"
-* **Output Format:** "Fountain"
+// --- FIX: Using the complete, powerful master template ---
+const getMasterTemplate = (userRequest: string) => `
+**USER REQUEST:**
+"${userRequest}"
+**GENERATION MANDATE:**
+Your task is to take the user's single-line request and expand it into a complete, production-ready screenplay package. Follow these steps in order without deviation.
 
-**Generation Mandate:**
-Follow these steps in order without deviation.
+**STEP 0: DECONSTRUCTION & INFERENCE**
+From the user's request, first analyze and infer the core creative parameters. This is your internal thinking step. State your inferences clearly.
+* **Inferred Genre(s):** (e.g., Crime, Action, Tragedy)
+* **Inferred Tone:** (e.g., Gritty, High-Octane, Dramatic)
+* **Core Concept & Themes:** (e.g., Rise and fall of an anti-hero, Greed, The price of power)
+* **Key Plot Elements:** (e.g., Smuggling operation, conflicts with police/CBI, massive accumulation of wealth, inevitable downfall/death in a police encounter)
+* **Cultural/Stylistic Cues:** (Analyze if the request gives any stylistic hints, e.g., mentioning a specific movie or style.)
 
 **STEP 1: METADATA & LOGLINE**
-Generate the following creative metadata:
-1.  **Movie Title:** Create 3 compelling title options. Select the best one and use it.
-2.  **Tagline:** Write a short, punchy tagline for the movie poster.
-3.  **Logline:** Write a one-sentence summary of the story, covering the protagonist, their goal, the conflict, and the stakes.
+Based on the analysis in Step 0, generate the following:
+1.  **Movie Title:** Create 3 compelling title options that fit the inferred style. Select the best one and use it.
+2.  **Tagline:** Write a short, punchy tagline.
+3.  **Logline:** Write a one-sentence summary, covering the protagonist, their goal, the conflict, and the tragic stakes.
 
 **STEP 2: CHARACTER DOSSIER**
-Create detailed profiles for 3-4 primary characters.
-* **Protagonist (Hero/Heroine):**
+Create detailed profiles for 3 primary characters, inspired by the archetypes and style from Step 0.
+* **Protagonist (The Smuggler):**
+    * **Name:** (Give him a strong, memorable name)
+    * **Age:** ~30-40
+    * **Archetype:** The Charismatic Anti-Hero / The Ambitious Underdog
+    * **Internal Goal (Want):** To gain ultimate wealth, power, and respect.
+    * **Internal Need (Need):** To realize that his ambition will lead to his destruction.
+    * **Flaw:** Arrogance (Hubris). He believes he is invincible.
+    * **Backstory Snippet:** Grew up with nothing, fueling his insatiable hunger for success at any cost.
+    * **Dialogue Tone:** Cocky, witty, often speaks in powerful one-liners.
+* **Antagonist (The Law):**
+    * **Name:** (Give him a sharp, official-sounding name)
+    * **Archetype:** The Relentless Inspector / The Incorruptible Force
+    * **Motivation:** A deep-seated belief in justice. Sees the protagonist as a cancer on society.
+    * **Dialogue Tone:** Calm, calculating, sharp.
+* **Supporting Character (The Right-Hand Man):**
     * **Name:**
-    * **Age:**
-    * **Archetype:** (e.g., The Reluctant Hero, The Anti-Hero)
-    * **Internal Goal (Want):** (What they think they want)
-    * **Internal Need (Need):** (What they actually need for character growth)
-    * **Flaw:** (A critical character flaw that hinders them)
-    * **Backstory Snippet:** (A brief, relevant piece of their past that informs their actions)
-    * **Dialogue Tone:** (e.g., Cynical, weary, clipped, formal)
-* **Antagonist (Villain):**
-    * **Name:**
-    * **Archetype:** (e.g., The Mastermind, The Zealot, The Beast)
-    * **Motivation:** (A powerful, understandable, and violent reason for their actions. Make it compelling, not just "evil.")
-    * **Connection to Protagonist:** (How do they personally connect or contrast with the hero?)
-    * **Dialogue Tone:** (e.g., Eloquent, menacing, condescending, frantic)
-* **Supporting Character(s):** (e.g., Mentor, Ally, Love Interest)
-    * **Name:**
-    * **Role in Story:** (How do they help or hinder the protagonist?)
-    * **Dialogue Tone:**
+    * **Role in Story:** The loyal but cautious friend who acts as the protagonist's conscience.
+    * **Dialogue Tone:** Grounded, loyal, often worried.
 
 **STEP 3: THREE-ACT OUTLINE**
-Generate a detailed three-act structure with a total of 10-12 key plot points (beats). For each beat, provide a one-line description, location, time, and the core purpose of the scene.
-* **ACT I: THE SETUP (~25%)**
-    * **Beat 1 (Opening Image):**
-    * **Beat 2 (Inciting Incident):**
-    * **Beat 3 (Debate / Refusal of the Call):**
-    * **Beat 4 (Break into Act II):**
-* **ACT II: THE CONFRONTATION (~50%)**
-    * **Beat 5 (New World / Promise of the Premise):**
-    * **Beat 6 (Midpoint Twist):** A major revelation that changes the stakes.
-    * **Beat 7 (Bad Guys Close In):**
-    * **Beat 8 (All Is Lost):** The protagonist's lowest point.
-* **ACT III: THE RESOLUTION (~25%)**
-    * **Beat 9 (Dark Night of the Soul):**
-    * **Beat 10 (Break into Act III / The Final Plan):**
-    * **Beat 11 (Climax):** The final confrontation.
-    * **Beat 12 (Final Image):** A mirror of the opening image, showing change.
+Generate a detailed three-act structure (10-12 beats) that maps the protagonist's rise and fall.
+* **ACT I: THE RISE**
+* **ACT II: THE REIGN**
+* **ACT III: THE FALL**
 
 **STEP 4: FULL SCREENPLAY GENERATION**
-Write the complete screenplay based *exactly* on the outline from Step 3.
+Write the complete screenplay based *exactly* on the outline from Step 3 and the characters from Step 2.
 * **Format:** Adhere strictly to Fountain syntax.
-* **Scene Headings (Sluglines):** Use INT./EXT. LOCATION - TIME (e.g., INT. DETECTIVE'S OFFICE - NIGHT).
-* **Action Lines:** Keep them brief, visual, and present tense. Include essential camera directions where critical for storytelling (e.g., A CLOSE UP on the ticking clock).
-* **Dialogue:** Ensure each character's voice is distinct, matching their profile from Step 2. Subtly reveal character and advance the plot through dialogue.
-* **Pacing:** Build suspense and thrill. End scenes on a question or a moment of tension to keep the reader hooked.
+* **Scene Headings (Sluglines):** Use INT./EXT. LOCATION - TIME.
+* **Action Lines:** Keep them brief and visual.
+* **Dialogue:** Ensure each character's voice is distinct.
+* **Pacing:** Build suspense and thrill.
 * **Structure:** Clearly label the act breaks: **ACT I**, **ACT II**, **ACT III**.
 
 Begin generation now.
@@ -97,29 +82,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const fullPrompt = masterTemplate(
-      prompt,
-      "Thriller, Sci-Fi Noir",
-      "Dark, Gritty, Suspenseful",
-      "90 minutes",
-      "A major plot twist at the midpoint, a race-against-time climax, a morally ambiguous protagonist, a villain with a justifiable (to them) motive.",
-      "Adults who enjoy complex mystery and sci-fi films."
-    );
+    const fullPrompt = getMasterTemplate(prompt);
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash",
+      model: "gemini-2.5-flash",
       systemInstruction: systemPrompt,
     });
 
     const result = await model.generateContent(fullPrompt);
     const response = await result.response;
-    const text = response.text();
+    const text = await response.text();
 
     return NextResponse.json({ script: text });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error generating script:", error);
     return NextResponse.json(
-      { error: "Failed to generate script" },
+      { error: "Failed to generate script due to an internal server error." },
       { status: 500 }
     );
   }
